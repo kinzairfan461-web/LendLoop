@@ -7,6 +7,17 @@
     <string name="next">Next</string>
     <string name="previous">Previous</string>
 
+    <string name="back_arrow">←</string>
+    <string name="title_my_items">My Items</string>
+    <string name="my_items_subtitle">All items added by you</string>
+
+    <string name="title_add_item">Add New Item</string>
+    <string name="title_requests">Borrow Requests</string>
+    <string name="title_profile">My Profile</string>
+    <string name="title_browse_items">Browse Items</string>
+    <string name="title_borrow_item">Borrow Item</string>
+
+
     <string name="lorem_ipsum">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
         volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus

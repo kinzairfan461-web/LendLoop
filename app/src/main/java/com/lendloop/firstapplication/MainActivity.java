@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.content.Intent;
 
+
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
@@ -17,7 +18,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-
+        Intent intent = new Intent(
+                MainActivity.this, loginactivity.class);
+         startActivity(intent);
         }, 2000);
     }
 }

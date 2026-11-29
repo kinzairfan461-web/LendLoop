@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background">
+
+    <!-- Top Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="65dp"
@@ -12,23 +15,39 @@
         android:paddingHorizontal="20dp"
         android:background="@color/surface"
         android:elevation="3dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Go back"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            app:tint="@color/deep_purple" />
+
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Browse Items"
+            android:text="@string/title_browse_items"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="@color/deep_purple"/>
+            android:textColor="@color/deep_purple"
+            android:layout_marginStart="12dp"/>
     </LinearLayout>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -36,6 +55,7 @@
                 android:textSize="21sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"/>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -44,6 +64,7 @@
                 android:textColor="@color/text_secondary"
                 android:layout_marginTop="5dp"
                 android:layout_marginBottom="18dp"/>
+
             <EditText
                 android:id="@+id/searchItems"
                 android:layout_width="match_parent"
@@ -55,7 +76,6 @@
                 android:background="@drawable/item_card_bg"
                 android:inputType="text"/>
 
-            <!-- SECTION TITLE -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -66,7 +86,6 @@
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="14dp"/>
 
-            <!-- ITEMS WILL APPEAR HERE -->
             <LinearLayout
                 android:id="@+id/itemsContainer"
                 android:layout_width="match_parent"
@@ -74,7 +93,6 @@
                 android:orientation="vertical"/>
 
         </LinearLayout>
-
     </ScrollView>
 
 </LinearLayout>

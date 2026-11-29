@@ -4,208 +4,236 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background">
+    android:background="@color/white">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="65dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="20dp"
-        android:background="@color/surface"
+        android:paddingHorizontal="18dp"
+        android:background="@color/white"
         android:elevation="3dp">
+
+        <ImageView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:src="@drawable/a"
+            android:scaleType="fitCenter"
+            android:contentDescription="LendLoop logo"/>
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginStart="10dp"
             android:text="LendLoop"
             android:textColor="@color/deep_purple"
-            android:textSize="26sp"
+            android:textSize="25sp"
             android:textStyle="bold"/>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="♡"
             android:textColor="@color/deep_purple"
-            android:textSize="28sp"/>
+            android:textSize="30sp"
+            android:padding="5dp"/>
+
     </LinearLayout>
+
+    <!-- SCROLLABLE CONTENT -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="18dp">
+
+            <!-- WELCOME BANNER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:background="@color/soft_lavender">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Welcome to LendLoop!"
+                    android:textColor="@color/deep_purple"
+                    android:textSize="23sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Share more. Borrow smarter. Build a sharing community on your campus."
+                    android:textColor="@color/deep_purple"
+                    android:textSize="14sp"/>
+
+                <Button
+                    android:id="@+id/btnAddItem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="15dp"
+                    android:text="+ Add Your Item"
+                    android:textColor="@color/white"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    android:backgroundTint="@color/deep_purple"/>
+
+            </LinearLayout>
+
+            <!-- WELCOME TEXT -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Welcome Back! "
-                android:textColor="@color/text_primary"
-                android:textSize="23sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="23dp"
+                android:text="Find What You Need"
+                android:textColor="@color/deep_purple"
+                android:textSize="21sp"
+                android:textStyle="bold"/>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Find what you need from your campus."
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:layout_marginTop="7dp"/>
+                android:layout_marginTop="5dp"
+                android:text="Explore items shared by your campus community."
+                android:textColor="@color/deep_purple"
+                android:textSize="13sp"/>
+
+            <!-- SEARCH BAR -->
             <EditText
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="22dp"
-                android:padding="14dp"
-                android:hint="Search items..."
+                android:layout_marginTop="17dp"
+                android:padding="13dp"
+                android:hint="Search books, electronics..."
+                android:textColor="@color/deep_purple"
+                android:textColorHint="@color/deep_purple"
                 android:textSize="14sp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_secondary"
                 android:singleLine="true"
                 android:inputType="text"
                 android:background="@drawable/item_card_bg"/>
+
+            <!-- CATEGORIES HEADING -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:text="Explore Categories"
+                android:textColor="@color/deep_purple"
+                android:textSize="19sp"
+                android:textStyle="bold"/>
+
+            <!-- CATEGORY ROW -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/categoryBooks"
+                        android:layout_width="105dp"
+                        android:layout_height="85dp"
+                        android:gravity="center"
+                        android:text="📚&#10;Books"
+                        android:textColor="@color/deep_purple"
+                        android:textSize="15sp"
+                        android:background="@drawable/item_card_bg"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:id="@+id/categoryElectronics"
+                        android:layout_width="115dp"
+                        android:layout_height="85dp"
+                        android:gravity="center"
+                        android:text="🎧&#10;Electronics"
+                        android:textColor="@color/deep_purple"
+                        android:textSize="15sp"
+                        android:background="@drawable/item_card_bg"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:id="@+id/categoryStationery"
+                        android:layout_width="115dp"
+                        android:layout_height="85dp"
+                        android:gravity="center"
+                        android:text="📓&#10;Stationery"
+                        android:textColor="@color/deep_purple"
+                        android:textSize="15sp"
+                        android:background="@drawable/item_card_bg"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:id="@+id/categoryOther"
+                        android:layout_width="105dp"
+                        android:layout_height="85dp"
+                        android:gravity="center"
+                        android:text="🎒&#10;Others"
+                        android:textColor="@color/deep_purple"
+                        android:textSize="15sp"
+                        android:background="@drawable/item_card_bg"/>
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- AVAILABLE ITEMS HEADING -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="27dp"
                 android:text="Available Items"
                 android:textColor="@color/deep_purple"
                 android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginTop="28dp"/>
+                android:textStyle="bold"/>
+
+            <!-- DYNAMIC ITEMS -->
             <LinearLayout
+                android:id="@+id/itemsContainer"
                 android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="15dp"
-                android:layout_marginTop="15dp"
-                android:background="@drawable/item_card_bg">
-                <TextView
-                    android:layout_width="55dp"
-                    android:layout_height="55dp"
-                    android:gravity="center"
-                    android:text="📚"
-                    android:textSize="30sp"/>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Programming Book"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Available for borrowing"
-                        android:textColor="@color/success"
-                        android:textSize="12sp"
-                        android:layout_marginTop="5dp"
-                        android:padding="5dp"
-                        android:background="@color/mint_green"/>
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="14dp"/>
+
+            <!-- EMPTY MESSAGE -->
+            <TextView
+                android:id="@+id/tvNoItemsFound"
                 android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="15dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/item_card_bg">
-                <TextView
-                    android:layout_width="55dp"
-                    android:layout_height="55dp"
-                    android:gravity="center"
-                    android:text="🎧"
-                    android:textSize="30sp"/>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Headphones"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Available for borrowing"
-                        android:textColor="@color/success"
-                        android:textSize="12sp"
-                        android:layout_marginTop="5dp"
-                        android:padding="5dp"
-                        android:background="@color/mint_green"/>
-                </LinearLayout>
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="15dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/item_card_bg">
-                <TextView
-                    android:layout_width="55dp"
-                    android:layout_height="55dp"
-                    android:gravity="center"
-                    android:text="💻"
-                    android:textSize="30sp"/>
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Laptop Charger"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Available for borrowing"
-                        android:textColor="@color/success"
-                        android:textSize="12sp"
-                        android:layout_marginTop="5dp"
-                        android:padding="5dp"
-                        android:background="@color/mint_green"/>
-                </LinearLayout>
-            </LinearLayout>
-            <Button
-                android:id="@+id/btnAddItem"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="22dp"
-                android:text="+ Add Your Item"
-                android:textColor="@color/white"
+                android:layout_height="wrap_content"
+                android:text="No items found."
+                android:textColor="@color/deep_purple"
                 android:textSize="16sp"
-                android:textAllCaps="false"
-                android:backgroundTint="@color/deep_purple"/>
+                android:gravity="center"
+                android:padding="25dp"
+                android:visibility="gone"/>
+
         </LinearLayout>
+
     </ScrollView>
+
+    <!-- BOTTOM NAVIGATION -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="65dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="@color/surface"
-        android:elevation="5dp">
+        android:background="@color/white"
+        android:elevation="6dp">
+
         <Button
             android:id="@+id/btnHome"
             android:layout_width="0dp"
@@ -215,36 +243,41 @@
             android:textColor="@color/deep_purple"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:backgroundTint="@color/surface"/>
+            android:backgroundTint="@color/white"/>
+
         <Button
             android:id="@+id/btnMyItems"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="▣&#10;My Items"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/deep_purple"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:backgroundTint="@color/surface"/>
+            android:backgroundTint="@color/white"/>
+
         <Button
             android:id="@+id/btnRequests"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="♡&#10;Requests"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/deep_purple"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:backgroundTint="@color/surface"/>
+            android:backgroundTint="@color/white"/>
+
         <Button
             android:id="@+id/btnProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="♙&#10;Profile"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/deep_purple"
             android:textSize="12sp"
             android:textAllCaps="false"
-            android:backgroundTint="@color/surface"/>
+            android:backgroundTint="@color/white"/>
+
     </LinearLayout>
+
 </LinearLayout>

@@ -100,4 +100,35 @@ public class Authstore {
             return 2;
         }
     }
+
+    // Get registered user's actual name
+    public static String getName(Context context, String email) {
+
+        SharedPreferences prefs =
+                context.getSharedPreferences(
+                        PREF, Context.MODE_PRIVATE);
+
+        String key = email.trim().toLowerCase();
+
+        return prefs.getString("name_" + key, "");
+    }
+
+    // Update registered user's name
+    public static boolean updateName(
+            Context context, String email, String name) {
+
+        SharedPreferences prefs =
+                context.getSharedPreferences(
+                        PREF, Context.MODE_PRIVATE);
+
+        String key = email.trim().toLowerCase();
+
+        if (!prefs.contains("salt_" + key)) {
+            return false;
+        }
+
+        return prefs.edit()
+                .putString("name_" + key, name)
+                .commit();
+    }
 }

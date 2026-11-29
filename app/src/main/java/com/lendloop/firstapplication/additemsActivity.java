@@ -1,30 +1,40 @@
 package com.lendloop.firstapplication;
+
 import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
-import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatActivity;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 public class additemsActivity extends AppCompatActivity {
 
     EditText etItemName, etCategory, etDescription, etOwner;
     Button btnSaveItem;
+    ImageButton btnBack;
+
+    DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_items);
 
+        // Initialize Database
+        databaseHelper = new DatabaseHelper(this);
+
+        btnBack = findViewById(R.id.btnBack);
+
         etItemName = findViewById(R.id.etItemName);
         etCategory = findViewById(R.id.etCategory);
         etDescription = findViewById(R.id.etDescription);
         etOwner = findViewById(R.id.etOwner);
+
         btnSaveItem = findViewById(R.id.btnSaveItem);
+
+        btnBack.setOnClickListener(v -> finish());
 
         btnSaveItem.setOnClickListener(v -> saveItem());
     }
@@ -36,70 +46,87 @@ public class additemsActivity extends AppCompatActivity {
         String description = etDescription.getText().toString().trim();
         String owner = etOwner.getText().toString().trim();
 
-        // Check empty fields
+        // Validate Item Name
         if (name.isEmpty()) {
             etItemName.setError("Enter item name");
             etItemName.requestFocus();
             return;
         }
 
+        // Validate Category
         if (category.isEmpty()) {
             etCategory.setError("Enter category");
             etCategory.requestFocus();
             return;
         }
 
+        // Validate Description
         if (description.isEmpty()) {
             etDescription.setError("Enter description");
             etDescription.requestFocus();
             return;
         }
 
+        // Validate Owner
         if (owner.isEmpty()) {
             etOwner.setError("Enter owner name");
             etOwner.requestFocus();
             return;
         }
 
+        // Get Logged-in User Email
+        SharedPreferences preferences =
+                getSharedPreferences("LendLoopData", MODE_PRIVATE);
+
+        String ownerId = preferences
+                .getString("user_email", "")
+                .trim()
+                .toLowerCase();
+
+        // Check Login Status
+        if (ownerId.isEmpty()) {
+
+            Toast.makeText(this,
+                    "Please login again before adding an item",
+                    Toast.LENGTH_LONG).show();
+
+            return;
+        }
+
         try {
 
-            // Save item using SharedPreferences
-            SharedPreferences preferences =
-                    getSharedPreferences("LendLoopData", MODE_PRIVATE);
+            // Save Item Directly into SQLite Database
+            boolean saved = databaseHelper.insertItem(
+                    ownerId,
+                    name,
+                    category,
+                    description,
+                    owner
+            );
 
-            String savedData = preferences.getString("saved_items", "[]");
+            if (saved) {
 
-            JSONArray itemsArray = new JSONArray(savedData);
+                Toast.makeText(this,
+                        "Item added successfully!",
+                        Toast.LENGTH_SHORT).show();
 
-            JSONObject item = new JSONObject();
+                setResult(RESULT_OK);
+                finish();
 
-            item.put("name", name);
-            item.put("category", category);
-            item.put("description", description);
-            item.put("owner", owner);
+            } else {
 
-            itemsArray.put(item);
-
-            preferences.edit()
-                    .putString("saved_items", itemsArray.toString())
-                    .apply();
-
-            Toast.makeText(
-                    additemsActivity.this,
-                    "Item added successfully!",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            finish();
+                Toast.makeText(this,
+                        "Unable to save item. Try again.",
+                        Toast.LENGTH_LONG).show();
+            }
 
         } catch (Exception e) {
 
-            Toast.makeText(
-                    additemsActivity.this,
-                    "Error saving item!",
-                    Toast.LENGTH_SHORT
-            ).show();
+            e.printStackTrace();
+
+            Toast.makeText(this,
+                    "Error saving item: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 }
-

@@ -1,15 +1,24 @@
 package com.lendloop.firstapplication;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.graphics.Typeface;
+import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageButton;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,20 +26,23 @@ import java.util.Locale;
 
 public class browseitemsActivity extends AppCompatActivity {
 
-    EditText searchItems;
-    LinearLayout itemsContainer;
+    private EditText searchItems;
+    private LinearLayout itemsContainer;
 
-    List<Item> itemList = new ArrayList<>();
+    private final List<Item> itemList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_browse_items);
 
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
         searchItems = findViewById(R.id.searchItems);
         itemsContainer = findViewById(R.id.itemsContainer);
 
-        loadSampleItems();
+        loadSavedItems();
         displayItems(itemList);
 
         searchItems.addTextChangedListener(new TextWatcher() {
@@ -43,7 +55,6 @@ public class browseitemsActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(
                     CharSequence s, int start, int before, int count) {
-
                 filterItems(s.toString());
             }
 
@@ -53,42 +64,55 @@ public class browseitemsActivity extends AppCompatActivity {
         });
     }
 
-    private void loadSampleItems() {
+    @Override
+    protected void onResume() {
+        super.onResume();
 
-        itemList.add(new Item(
-                "Programming Book",
-                "Books",
-                "Useful book for programming students.",
-                "Ali"
-        ));
+        if (itemsContainer != null && searchItems != null) {
+            loadSavedItems();
+            filterItems(searchItems.getText().toString());
+        }
+    }
 
-        itemList.add(new Item(
-                "Headphones",
-                "Electronics",
-                "Good condition headphones available.",
-                "Sara"
-        ));
+    private void loadSavedItems() {
 
-        itemList.add(new Item(
-                "Laptop Charger",
-                "Electronics",
-                "Laptop charger available for borrowing.",
-                "Ahmed"
-        ));
+        itemList.clear();
 
-        itemList.add(new Item(
-                "Scientific Calculator",
-                "Study Materials",
-                "Calculator for university students.",
-                "Ayesha"
-        ));
+        try {
+            SharedPreferences preferences =
+                    getSharedPreferences("LendLoopData", MODE_PRIVATE);
 
-        itemList.add(new Item(
-                "Notebook",
-                "Stationery",
-                "Extra notebook available for students.",
-                "Usman"
-        ));
+            String savedData =
+                    preferences.getString("saved_items", "[]");
+
+            JSONArray itemsArray = new JSONArray(savedData);
+
+            for (int i = 0; i < itemsArray.length(); i++) {
+
+                JSONObject itemObject = itemsArray.getJSONObject(i);
+
+                String name = itemObject.optString("name", "");
+                String category = itemObject.optString("category", "");
+                String description = itemObject.optString("description", "");
+                String owner = itemObject.optString("owner", "");
+
+                if (!name.isEmpty()) {
+                    itemList.add(new Item(
+                            name,
+                            category,
+                            description,
+                            owner
+                    ));
+                }
+            }
+
+        } catch (Exception e) {
+            Toast.makeText(
+                    this,
+                    "Error loading saved items",
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
     }
 
     private void displayItems(List<Item> items) {
@@ -98,26 +122,21 @@ public class browseitemsActivity extends AppCompatActivity {
         if (items.isEmpty()) {
 
             TextView emptyText = new TextView(this);
-
-            emptyText.setText("No items found.");
+            emptyText.setText("No items found. Add an item first!");
             emptyText.setTextSize(16);
-
             emptyText.setTextColor(
                     getResources().getColor(R.color.text_secondary)
             );
-
             emptyText.setGravity(Gravity.CENTER);
             emptyText.setPadding(10, 30, 10, 30);
 
             itemsContainer.addView(emptyText);
-
             return;
         }
 
         for (Item item : items) {
 
             LinearLayout card = new LinearLayout(this);
-
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(18, 16, 18, 16);
             card.setBackgroundResource(R.drawable.item_card_bg);
@@ -131,77 +150,87 @@ public class browseitemsActivity extends AppCompatActivity {
             cardParams.setMargins(0, 0, 0, 14);
             card.setLayoutParams(cardParams);
 
-            // Item Name
             TextView itemName = new TextView(this);
-
             itemName.setText(item.name);
             itemName.setTextSize(19);
-
             itemName.setTextColor(
                     getResources().getColor(R.color.deep_purple)
             );
-
             itemName.setTypeface(null, Typeface.BOLD);
 
-            // Category
             TextView category = new TextView(this);
-
             category.setText("Category: " + item.category);
             category.setTextSize(14);
-
             category.setTextColor(
                     getResources().getColor(R.color.text_secondary)
             );
 
-            // Description
             TextView description = new TextView(this);
-
             description.setText(item.description);
             description.setTextSize(14);
-
             description.setTextColor(
                     getResources().getColor(R.color.text_primary)
             );
-
             description.setPadding(0, 8, 0, 8);
 
-            // Owner
             TextView owner = new TextView(this);
-
             owner.setText("Owner: " + item.owner);
             owner.setTextSize(14);
-
             owner.setTextColor(
                     getResources().getColor(R.color.deep_purple)
             );
 
-            // Status
             TextView status = new TextView(this);
-
             status.setText("Available for borrowing");
             status.setTextSize(13);
-
             status.setTextColor(
                     getResources().getColor(R.color.success)
             );
-
             status.setPadding(0, 8, 0, 0);
 
-            // Add views to card
             card.addView(itemName);
             card.addView(category);
             card.addView(description);
             card.addView(owner);
             card.addView(status);
 
-            // Card click listener
-            card.setOnClickListener(v ->
-                    Toast.makeText(
-                            browseitemsActivity.this,
-                            item.name + " selected",
-                            Toast.LENGTH_SHORT
-                    ).show()
+            // Request Item Button
+            Button btnRequest = new Button(this);
+            btnRequest.setText("Request Item");
+            btnRequest.setTextColor(
+                    getResources().getColor(android.R.color.white)
             );
+            btnRequest.setBackgroundTintList(
+                    ColorStateList.valueOf(
+                            getResources().getColor(R.color.deep_purple)
+                    )
+            );
+
+            LinearLayout.LayoutParams buttonParams =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+
+            buttonParams.topMargin = 15;
+            btnRequest.setLayoutParams(buttonParams);
+
+            btnRequest.setOnClickListener(v -> {
+
+                Intent intent = new Intent(
+                        browseitemsActivity.this,
+                        requestActivity.class
+                );
+
+                intent.putExtra("itemName", item.name);
+                intent.putExtra("category", item.category);
+                intent.putExtra("description", item.description);
+                intent.putExtra("owner", item.owner);
+
+                startActivity(intent);
+            });
+
+            card.addView(btnRequest);
 
             itemsContainer.addView(card);
         }
@@ -211,13 +240,13 @@ public class browseitemsActivity extends AppCompatActivity {
 
         List<Item> filteredList = new ArrayList<>();
 
+        String searchQuery = query.toLowerCase(Locale.ROOT).trim();
+
         for (Item item : itemList) {
 
-            if (item.name.toLowerCase(Locale.ROOT)
-                    .contains(query.toLowerCase(Locale.ROOT))
-
+            if (item.name.toLowerCase(Locale.ROOT).contains(searchQuery)
                     || item.category.toLowerCase(Locale.ROOT)
-                    .contains(query.toLowerCase(Locale.ROOT))) {
+                    .contains(searchQuery)) {
 
                 filteredList.add(item);
             }
@@ -226,7 +255,6 @@ public class browseitemsActivity extends AppCompatActivity {
         displayItems(filteredList);
     }
 
-    // Item Model Class
     private static class Item {
 
         String name;

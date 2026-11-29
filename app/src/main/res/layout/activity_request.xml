@@ -1,83 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:background="#FFFFFF">
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Borrow Requests"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#75477F"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Manage requests for your items"
-        android:textSize="15sp"
-        android:textColor="#777777"
-        android:layout_marginTop="8dp"/>
+    android:background="@color/white"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:layout_marginTop="25dp"
-        android:background="#F5EFF7">
+        android:padding="22dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Programming Book"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="#333333"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Requested by: Ali"
-            android:textSize="15sp"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:id="@+id/txtStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Status: Pending"
-            android:textColor="#D18A00"
-            android:layout_marginTop="8dp"/>
-
+        <!-- Toolbar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="15dp">
+            android:layout_height="60dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btnAccept"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Accept"
-                android:backgroundTint="#398B62"/>
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:src="@drawable/ic_arrow_back"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Go back"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                app:tint="@color/deep_purple"/>
 
-            <Button
-                android:id="@+id/btnReject"
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="10dp"
-                android:text="Reject"
-                android:backgroundTint="#C64C4C"/>
+                android:layout_marginStart="12dp"
+                android:text="@string/title_requests"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"/>
 
         </LinearLayout>
 
+        <!-- Intro -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Manage your borrowing requests"
+            android:textSize="15sp"
+            android:textColor="@color/deep_purple"
+            android:layout_marginTop="8dp"/>
+
+        <!-- Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="REQUEST OVERVIEW"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/soft_lavender"
+            android:letterSpacing="0.08"
+            android:layout_marginTop="32dp"/>
+
+        <!-- Request Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/request_card_bg"
+            android:elevation="4dp">
+
+            <TextView
+                android:id="@+id/txtItemName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Item Name"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"/>
+
+            <TextView
+                android:id="@+id/txtCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Category"
+                android:textSize="13sp"
+                android:textColor="@color/soft_lavender"
+                android:layout_marginTop="5dp"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/soft_lavender"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="18dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="REQUESTED BY"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/soft_lavender"/>
+
+            <TextView
+                android:id="@+id/txtOwnerName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Owner Name"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"
+                android:layout_marginTop="5dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="BORROWING DURATION"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/soft_lavender"
+                android:layout_marginTop="20dp"/>
+
+            <TextView
+                android:id="@+id/txtDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="7 Days"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"
+                android:layout_marginTop="5dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CURRENT STATUS"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/soft_lavender"
+                android:layout_marginTop="20dp"/>
+
+            <TextView
+                android:id="@+id/txtStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="● Pending"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:background="@drawable/request_status_bg"
+                android:layout_marginTop="8dp"/>
+
+            <Button
+                android:id="@+id/btnAccept"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="✓ Accept Request"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/deep_purple"
+                android:layout_marginTop="25dp"/>
+
+            <Button
+                android:id="@+id/btnReject"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="✕ Reject Request"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:textColor="@color/deep_purple"
+                android:backgroundTint="@color/soft_lavender"
+                android:layout_marginTop="10dp"/>
+
+        </LinearLayout>
+
+        <!-- Footer -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Manage every request with care 💜"
+            android:textSize="13sp"
+            android:textColor="@color/deep_purple"
+            android:gravity="center"
+            android:layout_marginTop="28dp"/>
+
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>
