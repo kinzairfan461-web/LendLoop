@@ -1,3 +1,4 @@
+
 package com.lendloop.firstapplication;
 
 import android.os.Bundle;
@@ -19,6 +20,7 @@ public class ProfileActivity extends AppCompatActivity {
     Button btnEditProfile, btnLogout;
 
     SharedPreferences preferences;
+    sessionmanager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,8 +28,11 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile);
 
         preferences = getSharedPreferences(
-                "LendLoopData", MODE_PRIVATE
+                "LendLoopData",
+                MODE_PRIVATE
         );
+
+        sessionManager = new sessionmanager(this);
 
         ImageButton btnBack = findViewById(R.id.btnBack);
 
@@ -50,6 +55,9 @@ public class ProfileActivity extends AppCompatActivity {
                     .setMessage("Are you sure you want to logout?")
 
                     .setPositiveButton("Yes", (dialog, which) -> {
+
+                        // Clear only login session
+                        sessionManager.logout();
 
                         Intent intent = new Intent(
                                 ProfileActivity.this,

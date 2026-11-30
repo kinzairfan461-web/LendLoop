@@ -1,3 +1,4 @@
+
 package com.lendloop.firstapplication;
 
 import android.content.Intent;
@@ -17,9 +18,19 @@ public class loginactivity extends AppCompatActivity {
     Button btnLogin;
     TextView tvRegister;
 
+    sessionmanager sessionManager;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        sessionManager = new sessionmanager(this);
+
+        // Skip login if session already exists
+        if (sessionManager.isLoggedIn()) {
+            openHome();
+            return;
+        }
 
         setContentView(R.layout.activity_loginactivity);
 
@@ -63,30 +74,28 @@ public class loginactivity extends AppCompatActivity {
 
             } else {
 
-                // Get actual registered name
                 String name = Authstore.getName(this, email);
 
-                // Save logged-in user's profile details
                 SharedPreferences profilePrefs =
                         getSharedPreferences(
-                                "LendLoopData", MODE_PRIVATE);
+                                "LendLoopData",
+                                MODE_PRIVATE
+                        );
 
                 profilePrefs.edit()
                         .putString("user_name", name)
-                        .putString("user_email", email.trim().toLowerCase())
+                        .putString("user_email",
+                                email.toLowerCase())
                         .apply();
+
+                // Create persistent session
+                sessionManager.createSession();
 
                 Toast.makeText(this,
                         "Login Successful!",
                         Toast.LENGTH_SHORT).show();
 
-                Intent intent = new Intent(
-                        loginactivity.this,
-                        HomeActivity.class
-                );
-
-                startActivity(intent);
-                finish();
+                openHome();
             }
         });
 
@@ -99,5 +108,20 @@ public class loginactivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+    }
+
+    private void openHome() {
+        Intent intent = new Intent(
+                loginactivity.this,
+                HomeActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
     }
 }

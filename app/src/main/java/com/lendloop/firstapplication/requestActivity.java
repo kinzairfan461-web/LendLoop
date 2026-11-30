@@ -1,5 +1,7 @@
 package com.lendloop.firstapplication;
 
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
@@ -7,13 +9,12 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class requestActivity extends AppCompatActivity {
 
@@ -21,19 +22,13 @@ public class requestActivity extends AppCompatActivity {
     Button btnAccept, btnReject;
     TextView txtStatus;
 
-    SharedPreferences preferences;
+    DatabaseHelper databaseHelper;
 
-    private static final String PREF_NAME = "LendLoopData";
-    private static final String KEY_REQUESTS = "borrow_requests";
+    ArrayList<RequestRow> requests = new ArrayList<>();
 
-    private JSONArray requests;
-    private JSONObject currentRequest;
-    private int currentRequestIndex = -1;
-
-    private ArrayList<Integer> filteredRequestIndexes = new ArrayList<>();
-    private int currentPosition = 0;
-
-    private String loggedInEmail = "";
+    int currentPosition = 0;
+    String loggedInEmail = "";
+    boolean showingBorrowerRequests = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,195 +40,285 @@ public class requestActivity extends AppCompatActivity {
         btnReject = findViewById(R.id.btnReject);
         txtStatus = findViewById(R.id.txtStatus);
 
-        preferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        databaseHelper = new DatabaseHelper(this);
+
+        // Hide buttons immediately
+        btnAccept.setVisibility(View.GONE);
+        btnReject.setVisibility(View.GONE);
+
+        SharedPreferences preferences =
+                getSharedPreferences("LendLoopData", MODE_PRIVATE);
 
         loggedInEmail = preferences
                 .getString("user_email", "")
                 .trim()
-                .toLowerCase();
+                .toLowerCase(Locale.ROOT);
+
+        showingBorrowerRequests =
+                "borrower".equalsIgnoreCase(
+                        getIntent().getStringExtra("requestType")
+                );
 
         btnBack.setOnClickListener(v -> finish());
 
-        loadRequest();
-
         btnAccept.setOnClickListener(v -> updateRequest("Accepted"));
+
         btnReject.setOnClickListener(v -> updateRequest("Rejected"));
+
+        loadRequests();
     }
 
-    private void loadRequest() {
+    @Override
+    protected void onResume() {
+        super.onResume();
 
-        try {
-            String savedData = preferences.getString(KEY_REQUESTS, "[]");
-            requests = new JSONArray(savedData);
-
-            filteredRequestIndexes.clear();
-
-            if (loggedInEmail.isEmpty()) {
-                showNoRequests("Please login first");
-                return;
-            }
-
-            // Check whether this screen is for owner or borrower.
-            // Pass "requestType" = "borrower" to show borrower's requests.
-            String requestType = getIntent().getStringExtra("requestType");
-
-            for (int i = 0; i < requests.length(); i++) {
-
-                JSONObject request = requests.getJSONObject(i);
-
-                String ownerId = request.optString("ownerId", "")
-                        .trim().toLowerCase();
-
-                String borrowerId = request.optString("borrowerId", "")
-                        .trim().toLowerCase();
-
-                boolean isMatch;
-
-                if ("borrower".equalsIgnoreCase(requestType)) {
-                    isMatch = borrowerId.equals(loggedInEmail);
-                } else {
-                    isMatch = ownerId.equals(loggedInEmail);
-                }
-
-                if (isMatch) {
-                    filteredRequestIndexes.add(i);
-                }
-            }
-
-            if (filteredRequestIndexes.isEmpty()) {
-                showNoRequests("No Borrow Requests Found");
-                return;
-            }
-
-            // Load first matching request.
-            currentPosition = 0;
-            displayCurrentRequest();
-
-        } catch (Exception e) {
-            showNoRequests("Unable to load requests");
+        if (databaseHelper != null && txtStatus != null) {
+            loadRequests();
         }
     }
 
+    // Load requests from SQLite
+    private void loadRequests() {
+
+        requests.clear();
+
+        if (loggedInEmail.isEmpty()) {
+            showNoRequests("Please login first");
+            return;
+        }
+
+        Cursor cursor = null;
+
+        try {
+
+            SQLiteDatabase db =
+                    databaseHelper.getReadableDatabase();
+
+            String column = showingBorrowerRequests
+                    ? "borrower_id"
+                    : "owner_id";
+
+            cursor = db.query(
+                    "borrow_requests",
+                    null,
+                    "LOWER(" + column + ") = LOWER(?)",
+                    new String[]{loggedInEmail},
+                    null,
+                    null,
+                    "id DESC"
+            );
+
+            while (cursor.moveToNext()) {
+
+                requests.add(new RequestRow(
+                        cursor.getInt(
+                                cursor.getColumnIndexOrThrow("id")
+                        ),
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow("item_name")
+                        ),
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow("borrower_id")
+                        ),
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow("owner_id")
+                        ),
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow("duration")
+                        ),
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow("status")
+                        )
+                ));
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showNoRequests(
+                    "Unable to load requests from database"
+            );
+
+            return;
+
+        } finally {
+
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+
+        if (requests.isEmpty()) {
+
+            showNoRequests(
+                    showingBorrowerRequests
+                            ? "You have not sent any borrow requests yet"
+                            : "No Borrow Requests Found"
+            );
+
+        } else {
+
+            currentPosition = 0;
+            displayCurrentRequest();
+        }
+    }
+
+    // Display current request
     private void displayCurrentRequest() {
 
-        if (filteredRequestIndexes.isEmpty()
-                || currentPosition < 0
-                || currentPosition >= filteredRequestIndexes.size()) {
+        if (currentPosition < 0 ||
+                currentPosition >= requests.size()) {
 
             showNoRequests("No Borrow Requests Found");
             return;
         }
 
-        try {
-            currentRequestIndex = filteredRequestIndexes.get(currentPosition);
-            currentRequest = requests.getJSONObject(currentRequestIndex);
+        RequestRow request = requests.get(currentPosition);
 
-            String status = currentRequest.optString("status", "Pending");
+        String details;
 
-            String borrowerName = currentRequest.optString(
-                    "borrowerName", "Unknown Borrower");
+        if (showingBorrowerRequests) {
 
-            String itemName = currentRequest.optString(
-                    "itemName", "Unknown Item");
+            details = "ITEM: " + request.itemName
+                    + "\nOWNER: " + request.ownerId
+                    + "\nBORROWING DURATION: " + request.duration;
 
-            txtStatus.setText(
-                    "Item: " + itemName
-                            + "\nBorrower: " + borrowerName
-                            + "\nRequest " + (currentPosition + 1)
-                            + " of " + filteredRequestIndexes.size()
-                            + "\n●  " + status
-            );
+        } else {
 
-            updateStatus(status);
-
-        } catch (Exception e) {
-            showNoRequests("Unable to display request");
+            details = "ITEM: " + request.itemName
+                    + "\nBORROWER: " + request.borrowerId
+                    + "\nBORROWING DURATION: " + request.duration;
         }
+
+        txtStatus.setText(
+                details
+                        + "\n\nREQUEST " + (currentPosition + 1)
+                        + " OF " + requests.size()
+                        + "\n\nCURRENT STATUS: "
+                        + request.status
+        );
+
+        updateStatus(request.status);
     }
 
+    // Update request status
     private void updateRequest(String status) {
 
-        if (currentRequest == null || currentRequestIndex < 0) {
+        if (showingBorrowerRequests) {
+
+            Toast.makeText(
+                    this,
+                    "Only the owner can update this request",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
-        try {
-            String currentStatus = currentRequest.optString("status", "Pending");
+        if (requests.isEmpty() ||
+                currentPosition >= requests.size()) {
+            return;
+        }
 
-            if (!currentStatus.equalsIgnoreCase("Pending")) {
-                Toast.makeText(this,
-                        "This request has already been processed",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
+        RequestRow request = requests.get(currentPosition);
 
-            currentRequest.put("status", status);
+        if (!"Pending".equalsIgnoreCase(request.status)) {
 
-            preferences.edit()
-                    .putString(KEY_REQUESTS, requests.toString())
-                    .apply();
+            Toast.makeText(
+                    this,
+                    "This request has already been processed",
+                    Toast.LENGTH_SHORT
+            ).show();
 
-            updateStatus(status);
+            return;
+        }
 
-            Toast.makeText(this,
-                    "Request " + status + " Successfully!",
-                    Toast.LENGTH_SHORT).show();
+        boolean updated =
+                databaseHelper.updateRequestStatus(
+                        request.id,
+                        status
+                );
 
-        } catch (Exception e) {
-            Toast.makeText(this,
-                    "Unable to update request",
-                    Toast.LENGTH_SHORT).show();
+        if (updated) {
+
+            request.status = status;
+
+            displayCurrentRequest();
+
+            Toast.makeText(
+                    this,
+                    "Request " + status + " successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+        } else {
+
+            Toast.makeText(
+                    this,
+                    "Unable to update request in SQLite",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
+    // Show message when no requests exist
     private void showNoRequests(String message) {
 
-        currentRequest = null;
-        currentRequestIndex = -1;
-
         txtStatus.setText(message);
+
+        btnAccept.setVisibility(View.GONE);
+        btnReject.setVisibility(View.GONE);
 
         btnAccept.setEnabled(false);
         btnReject.setEnabled(false);
     }
 
+    // Control button visibility according to user and status
     private void updateStatus(String status) {
 
-        txtStatus.setTextColor(getColor(R.color.deep_purple));
+        txtStatus.setTextColor(
+                getColor(R.color.deep_purple)
+        );
 
-        if (status.equalsIgnoreCase("Accepted")) {
+        boolean pending =
+                "Pending".equalsIgnoreCase(status);
 
-            txtStatus.setBackgroundTintList(
-                    ColorStateList.valueOf(
-                            getColor(R.color.mint_green)
-                    )
-            );
+        // Only Owner can see buttons for Pending requests
+        if (!showingBorrowerRequests && pending) {
 
-            btnAccept.setEnabled(false);
-            btnReject.setEnabled(false);
-
-        } else if (status.equalsIgnoreCase("Rejected")) {
-
-            txtStatus.setBackgroundTintList(
-                    ColorStateList.valueOf(
-                            getColor(R.color.soft_lavender)
-                    )
-            );
-
-            btnAccept.setEnabled(false);
-            btnReject.setEnabled(false);
-
-        } else {
-
-            txtStatus.setBackgroundTintList(
-                    ColorStateList.valueOf(
-                            getColor(R.color.soft_lavender)
-                    )
-            );
+            btnAccept.setVisibility(View.VISIBLE);
+            btnReject.setVisibility(View.VISIBLE);
 
             btnAccept.setEnabled(true);
             btnReject.setEnabled(true);
+
+        } else {
+
+            // Borrower and processed requests: hide buttons
+            btnAccept.setVisibility(View.GONE);
+            btnReject.setVisibility(View.GONE);
+
+            btnAccept.setEnabled(false);
+            btnReject.setEnabled(false);
         }
+
+        int background;
+
+        if ("Accepted".equalsIgnoreCase(status)) {
+
+            background = R.color.mint_green;
+
+        } else {
+
+            background = R.color.soft_lavender;
+        }
+
+        txtStatus.setBackgroundTintList(
+                ColorStateList.valueOf(
+                        getColor(background)
+                )
+        );
 
         btnAccept.setBackgroundTintList(
                 ColorStateList.valueOf(
@@ -250,5 +335,44 @@ public class requestActivity extends AppCompatActivity {
         btnReject.setTextColor(
                 getColor(R.color.deep_purple)
         );
+    }
+
+    // Request Model
+    private static class RequestRow {
+
+        int id;
+
+        String itemName;
+        String borrowerId;
+        String ownerId;
+        String duration;
+        String status;
+
+        RequestRow(
+                int id,
+                String itemName,
+                String borrowerId,
+                String ownerId,
+                String duration,
+                String status
+        ) {
+
+            this.id = id;
+
+            this.itemName = itemName == null
+                    ? "Unknown Item" : itemName;
+
+            this.borrowerId = borrowerId == null
+                    ? "Unknown Borrower" : borrowerId;
+
+            this.ownerId = ownerId == null
+                    ? "Unknown Owner" : ownerId;
+
+            this.duration = duration == null
+                    ? "Not specified" : duration;
+
+            this.status = status == null
+                    ? "Pending" : status;
+        }
     }
 }

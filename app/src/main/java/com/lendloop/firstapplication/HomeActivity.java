@@ -12,11 +12,10 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.database.Cursor;
 
 import androidx.appcompat.app.AppCompatActivity;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
+import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,9 +36,11 @@ public class HomeActivity extends AppCompatActivity {
     TextView categoryOther;
 
     List<Item> allItems = new ArrayList<>();
+    DatabaseHelper databaseHelper;
 
     // Item Model
     static class Item {
+
         String name;
         String category;
         String description;
@@ -71,7 +72,27 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sessionmanager sessionManager = new sessionmanager(this);
+
+        if (!sessionManager.isLoggedIn()) {
+
+            Intent intent = new Intent(
+                    HomeActivity.this,
+                    loginactivity.class
+            );
+
+            intent.setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
+            startActivity(intent);
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_home);
+
+        databaseHelper = new DatabaseHelper(this);
 
         btnAddItem = findViewById(R.id.btnAddItem);
         btnHome = findViewById(R.id.btnHome);
@@ -90,6 +111,7 @@ public class HomeActivity extends AppCompatActivity {
 
         // Search
         etSearch.addTextChangedListener(new android.text.TextWatcher() {
+
             @Override
             public void beforeTextChanged(
                     CharSequence s, int start, int count, int after) {
@@ -121,10 +143,12 @@ public class HomeActivity extends AppCompatActivity {
 
         // Add Item
         btnAddItem.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     HomeActivity.this,
                     additemsActivity.class
             );
+
             startActivity(intent);
         });
 
@@ -134,28 +158,60 @@ public class HomeActivity extends AppCompatActivity {
 
         // My Items
         btnMyItems.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     HomeActivity.this,
                     myitemsActivity.class
             );
+
             startActivity(intent);
         });
 
-        // Requests
+        // Requests - Owner and Borrower
         btnRequests.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    requestActivity.class
-            );
-            startActivity(intent);
+
+            String[] options = {
+                    "Requests Received (Owner)",
+                    "My Borrow Requests (Borrower)"
+            };
+
+            new AlertDialog.Builder(HomeActivity.this)
+                    .setTitle("Manage Borrow Requests")
+                    .setItems(options, (dialog, which) -> {
+
+                        Intent intent = new Intent(
+                                HomeActivity.this,
+                                requestActivity.class
+                        );
+
+                        if (which == 0) {
+
+                            intent.putExtra(
+                                    "requestType",
+                                    "owner"
+                            );
+
+                        } else {
+
+                            intent.putExtra(
+                                    "requestType",
+                                    "borrower"
+                            );
+                        }
+
+                        startActivity(intent);
+                    })
+                    .show();
         });
 
         // Profile
         btnProfile.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     HomeActivity.this,
                     ProfileActivity.class
             );
+
             startActivity(intent);
         });
 
@@ -171,50 +227,86 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    // Load Saved Items
+    // Load items from SQLite
     private void loadSavedItems() {
 
         allItems.clear();
 
-        android.content.SharedPreferences preferences =
-                getSharedPreferences("LendLoopData", MODE_PRIVATE);
-
-        String savedItems =
-                preferences.getString("saved_items", "[]");
+        Cursor cursor = null;
 
         try {
-            JSONArray jsonArray = new JSONArray(savedItems);
 
-            for (int i = 0; i < jsonArray.length(); i++) {
+            android.database.sqlite.SQLiteDatabase db =
+                    databaseHelper.getReadableDatabase();
 
-                JSONObject object = jsonArray.getJSONObject(i);
+            cursor = db.query(
+                    "items",
+                    new String[]{
+                            "name",
+                            "category",
+                            "description",
+                            "owner",
+                            "owner_id"
+                    },
+                    null,
+                    null,
+                    null,
+                    null,
+                    "id DESC"
+            );
 
-                String name = object.optString("name", "");
-                String category = object.optString("category", "");
-                String description = object.optString("description", "");
-                String owner = object.optString("owner", "");
+            while (cursor.moveToNext()) {
 
-                // Actual item owner's email
-                String ownerId = object.optString("ownerId", "");
+                String name = cursor.getString(
+                        cursor.getColumnIndexOrThrow("name")
+                );
 
-                if (!name.trim().isEmpty()) {
+                String category = cursor.getString(
+                        cursor.getColumnIndexOrThrow("category")
+                );
 
-                    String emoji = getItemEmoji(category);
+                String description = cursor.getString(
+                        cursor.getColumnIndexOrThrow("description")
+                );
+
+                String owner = cursor.getString(
+                        cursor.getColumnIndexOrThrow("owner")
+                );
+
+                String ownerId = cursor.getString(
+                        cursor.getColumnIndexOrThrow("owner_id")
+                );
+
+                if (name != null && !name.trim().isEmpty()) {
+
+                    String safeCategory =
+                            category == null ? "General" : category;
 
                     allItems.add(new Item(
                             name,
-                            category,
-                            description,
-                            owner,
-                            ownerId,
-                            emoji
+                            safeCategory,
+                            description == null ? "" : description,
+                            owner == null ? "Item Owner" : owner,
+                            ownerId == null ? "" :
+                                    ownerId.trim().toLowerCase(Locale.ROOT),
+                            getItemEmoji(safeCategory)
                     ));
                 }
             }
 
         } catch (Exception e) {
+
             e.printStackTrace();
-            showMessage("Could not load saved items");
+
+            showMessage(
+                    "Could not load items from SQLite: " + e.getMessage()
+            );
+
+        } finally {
+
+            if (cursor != null) {
+                cursor.close();
+            }
         }
 
         filterItems(etSearch.getText().toString());
@@ -227,10 +319,13 @@ public class HomeActivity extends AppCompatActivity {
 
         if (value.contains("book")) {
             return "📚";
+
         } else if (value.contains("electronic")) {
             return "🎧";
+
         } else if (value.contains("stationery")) {
             return "📓";
+
         } else {
             return "🎒";
         }
@@ -262,6 +357,7 @@ public class HomeActivity extends AppCompatActivity {
         itemsContainer.removeAllViews();
 
         if (items.isEmpty()) {
+
             tvNoItemsFound.setVisibility(View.VISIBLE);
             return;
         }
@@ -382,10 +478,15 @@ public class HomeActivity extends AppCompatActivity {
             // Open Borrow Activity
             borrowButton.setOnClickListener(v -> {
 
-                if (item.ownerId == null || item.ownerId.trim().isEmpty()) {
-                    Toast.makeText(HomeActivity.this,
+                if (item.ownerId == null ||
+                        item.ownerId.trim().isEmpty()) {
+
+                    Toast.makeText(
+                            HomeActivity.this,
                             "Owner ID missing. Please update item listing.",
-                            Toast.LENGTH_LONG).show();
+                            Toast.LENGTH_LONG
+                    ).show();
+
                     return;
                 }
 
@@ -398,8 +499,6 @@ public class HomeActivity extends AppCompatActivity {
                 intent.putExtra("category", item.category);
                 intent.putExtra("description", item.description);
                 intent.putExtra("ownerName", item.owner);
-
-                // Pass actual item owner's ID
                 intent.putExtra("ownerId", item.ownerId);
 
                 startActivity(intent);
@@ -419,6 +518,7 @@ public class HomeActivity extends AppCompatActivity {
 
     // Toast Message
     private void showMessage(String message) {
+
         Toast.makeText(
                 HomeActivity.this,
                 message,

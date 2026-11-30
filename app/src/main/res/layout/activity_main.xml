@@ -8,6 +8,14 @@
     android:background="#FFFFFF"
     android:padding="24dp">
 
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/lend"
+        android:scaleType="fitCenter"
+        android:contentDescription="LendLoop Logo"
+        android:layout_marginBottom="16dp"/>
+
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="wrap_content"
@@ -41,14 +49,5 @@
         android:textSize="13sp"
         android:textColor="#888888"
         android:layout_marginTop="10dp"/>
-
-    <ImageView
-        android:id="@+id/ivSplashImage"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_marginTop="20dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/a"
-        android:contentDescription="LendLoop shared items illustration"/>
 
 </LinearLayout>
