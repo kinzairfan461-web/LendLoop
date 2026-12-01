@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Top Toolbar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_arrow_back"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Go back"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                app:tint="@color/deep_purple" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_borrow_item"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"
+                android:layout_marginStart="12dp"/>
+
+        </LinearLayout>
+
+        <!-- Heading -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Item Details"
+            android:textSize="23sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="25dp"/>
+
+        <!-- Item Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/item_card_bg">
+
+            <TextView
+                android:id="@+id/tvItemName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Headphones"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/deep_purple"/>
+
+            <TextView
+                android:id="@+id/tvItemCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Category: Electronics"
+                android:textSize="14sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/tvItemDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Good quality item available for borrowing."
+                android:textSize="15sp"
+                android:textColor="@color/text_primary"
+                android:layout_marginTop="15dp"/>
+
+        </LinearLayout>
+
+        <!-- Owner Information -->
+        <TextView
+            android:id="@+id/tvOwnerName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Owner: Item Owner"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="25dp"/>
+
+        <!-- Duration Heading -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Borrowing Duration"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/deep_purple"
+            android:layout_marginTop="30dp"/>
+
+        <!-- Duration Spinner -->
+        <Spinner
+            android:id="@+id/spinnerDuration"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:padding="10dp"
+            android:background="@drawable/item_card_bg"/>
+
+        <!-- Send Request Button -->
+        <Button
+            android:id="@+id/btnSendRequest"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="30dp"
+            android:text="Send Borrow Request"
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/deep_purple"/>
+
+        <!-- Request Status -->
+        <TextView
+            android:id="@+id/tvRequestStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Request Sent Successfully! Status: Pending"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/success"
+            android:gravity="center"
+            android:padding="15dp"
+            android:layout_marginTop="20dp"
+            android:background="@color/mint_green"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+</ScrollView>
